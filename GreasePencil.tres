@@ -6,4 +6,4 @@
 resource_name = "GreasePencil"
 render_priority = 0
 shader = ExtResource("1_jsmue")
-shader_parameter/color = Color(0.81187546, 0.8449463, 0.98954004, 1)
+shader_parameter/color = Color(6.8345666e-06, 0.7974146, 0.7758242, 1)

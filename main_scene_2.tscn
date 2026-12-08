@@ -4,8 +4,10 @@
 
 [node name="Node3D" type="Node3D" unique_id=1495215903]
 
-[node name="Export" parent="." unique_id=1926072179 instance=ExtResource("1_tb30l")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3951128, -4.521504)
+[node name="Lines" parent="." unique_id=1926072179 instance=ExtResource("1_tb30l")]
+transform = Transform3D(-0.99999994, 0, -8.742277e-08, 0, 0.99999994, 0, 8.742277e-08, 0, -0.9999999, 0, -0.42, 0)
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1050059182]
-transform = Transform3D(0.9018325, -0.24906825, 0.3530767, 0, 0.8171449, 0.57643235, -0.4320858, -0.5198454, 0.7369278, 3.84, 5.913, -3.154)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -1.35)
+near = 0.003
+far = 38.66
