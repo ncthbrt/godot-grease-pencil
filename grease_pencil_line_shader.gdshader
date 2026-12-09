@@ -12,8 +12,9 @@ void vertex() {
 	float radius = (UV.y * 2. - 1.);	
 	BINORMAL = normalize(cross(TANGENT, NORMAL));	
 	BINORMAL = normalize(vec3(BINORMAL.xy, 0));
-	vec3 offset = BINORMAL * radius;	
-	VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX, 1.)).xyz + offset;
+	vec3 model_binormal = (INV_VIEW_MATRIX * inverse(MODEL_MATRIX) * vec4(BINORMAL, 0)).xyz;
+	vec3 offset = model_binormal * radius;
+	VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX + offset, 1.)).xyz;
 	UV = vec2(UV.x, sign(radius) > 0. ? 1. : 0.);
 	softness = CUSTOM0.x;
 }
