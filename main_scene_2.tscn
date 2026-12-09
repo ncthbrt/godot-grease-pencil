@@ -5,7 +5,7 @@
 [node name="Node3D" type="Node3D" unique_id=1495215903]
 
 [node name="Lines" parent="." unique_id=1926072179 instance=ExtResource("1_tb30l")]
-transform = Transform3D(0.99999994, 0, -1.7484554e-07, 0, 0.99999994, 0, 1.7484554e-07, 0, 0.9999999, 0, 0, 0)
+transform = Transform3D(0.9999999, 0, 1.7484552e-07, 0, 0.99999994, 0, -1.7484554e-07, 0, 0.9999998, 0, 0.18, -2.03)
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1050059182]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.76)

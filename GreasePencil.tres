@@ -1,9 +1,9 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://c1625r502e3u"]
 
-[ext_resource type="Shader" uid="uid://bi8f0w5601s11" path="res://grease_pencil_shader.gdshader" id="1_jsmue"]
+[ext_resource type="Shader" uid="uid://bi8f0w5601s11" path="res://grease_pencil_line_shader.gdshader" id="1_jsmue"]
 
 [resource]
 resource_name = "GreasePencil"
 render_priority = 0
 shader = ExtResource("1_jsmue")
-shader_parameter/color = Color(6.8345666e-06, 0.7974146, 0.7758242, 1)
+shader_parameter/color = Color(1, 1, 1, 1)
