@@ -1,8 +1,0 @@
-[gd_scene format=3 uid="uid://b3pt2ctsjb88x"]
-
-[ext_resource type="PackedScene" uid="uid://chjtqc6lxnk5o" path="res://GreasePencilTest.glb" id="1_0f027"]
-
-[node name="Node3D" type="Node3D" unique_id=484171704]
-
-[node name="GreasePencilTest" parent="." unique_id=1423325393 instance=ExtResource("1_0f027")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.069767386, 0, -0.13338256)

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://chjtqc6lxnk5o"
-path="res://.godot/imported/GreasePencilTest.glb-597bfa4e4146a1be5c38484f3b421773.scn"
+path="res://.godot/imported/GreasePencilTest.glb-728c9c4718627af7e524bc8abf839dfe.scn"
 
 [deps]
 
-source_file="res://GreasePencilTest.glb"
-dest_files=["res://.godot/imported/GreasePencilTest.glb-597bfa4e4146a1be5c38484f3b421773.scn"]
+source_file="res://test/GreasePencilTest.glb"
+dest_files=["res://.godot/imported/GreasePencilTest.glb-728c9c4718627af7e524bc8abf839dfe.scn"]
 
 [params]
 
@@ -36,20 +36,20 @@ animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
 import_script/path=""
-materials/extract=1
+materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
-"Black.001": {
+"Ink Pen Rough": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://GreasePencil.tres",
-"use_external/path": "uid://c1625r502e3u"
+"use_external/fallback_path": "res://test/test_grease_pencil_material.tres",
+"use_external/path": "uid://6hdxflvc4xka"
 },
-"Skin_shadow": {
+"Pencil 4B": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Skin_shadow.tres",
-"use_external/path": "uid://ddwd4i8j6hraq"
+"use_external/fallback_path": "res://test/test_grease_pencil_material.tres",
+"use_external/path": "uid://6hdxflvc4xka"
 }
 }
 }

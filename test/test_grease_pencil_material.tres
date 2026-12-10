@@ -1,0 +1,45 @@
+[gd_resource type="ShaderMaterial" script_class="GreasePencilStrokeMaterial" format=3 uid="uid://6hdxflvc4xka"]
+
+[ext_resource type="Script" uid="uid://bvn1hdl6mexyp" path="res://addons/grease_pencil_plugin/grease_pencil_stroke_material.gd" id="1_e32oh"]
+[ext_resource type="Shader" uid="uid://bi8f0w5601s11" path="res://addons/grease_pencil_plugin/grease_pencil_stroke_shader.gdshader" id="2_d0mri"]
+
+[sub_resource type="Gradient" id="Gradient_6wlq5"]
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ep4at"]
+gradient = SubResource("Gradient_6wlq5")
+fill_from = Vector2(0.43162394, 0)
+
+[resource]
+render_priority = 0
+shader = ExtResource("2_d0mri")
+shader_parameter/stroke_type = 0
+shader_parameter/stroke_style = 0
+shader_parameter/stroke_placement = 1
+shader_parameter/stroke_spacing = 0.966
+shader_parameter/stroke_density = 21.48
+shader_parameter/stroke_count = 5
+shader_parameter/base_color = Color(0.7733807, 0.28107208, 0.8453753, 1)
+shader_parameter/stroke_texture = SubResource("GradientTexture2D_ep4at")
+shader_parameter/stroke_blend = 1.0
+shader_parameter/stroke_alignment = 0
+shader_parameter/stroke_rotation = 6.769999999999996
+shader_parameter/stroke_uv_factor = 92.74
+shader_parameter/noise_scale = 1.0
+shader_parameter/boil_strength = 0.0
+shader_parameter/randomize_size = 0.0
+shader_parameter/randomize_strength = 0.0
+shader_parameter/randomize_rotation = 0.0
+shader_parameter/randomize_hue = 0.0
+shader_parameter/randomize_saturation = 0.0
+shader_parameter/randomize_value = 0.0
+script = ExtResource("1_e32oh")
+base_color = Color(0.7733807, 0.28107208, 0.8453753, 1)
+randomize_noise_scale = 1.0
+randomize_boil_strength = 0.0
+randomize_size = 0.0
+randomize_strength = 0.0
+randomize_rotation = 0.0
+randomize_hue = 0.0
+randomize_saturation = 0.0
+randomize_value = 0.0
+metadata/_custom_type_script = "uid://bvn1hdl6mexyp"
