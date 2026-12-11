@@ -7,34 +7,14 @@ varying float softness;
 
 uniform int stroke_type: hint_enum("Line", "Dots", "Squares") = 0;
 uniform int stroke_style: hint_enum("Solid", "Texture") = 0;
-/**
- * Defines how dots and squares are placed along strokes.
- */
-uniform int stroke_placement: hint_enum("Count", "Radius", "Density") = 1;
-/**
- * Spacing between dots or squares as a percentage of the diameter
- * Ignored if `stroke_placement` is not "Radius"
- */
-uniform float stroke_spacing = 0.1;
-/**
- * Density of dots along the stroke per meter
- * Ignored if `stroke_placement` is not "Density"
- */
-uniform float stroke_density = 10;
 
-/**
- * Number of dots or squares per stroke segment.
- * Ignored if `stroke_placement` is not "Count"
- */
+uniform int stroke_placement: hint_enum("Count", "Radius", "Density") = 1;
+uniform float stroke_spacing = 0.1;
+uniform float stroke_density = 10;
 uniform int stroke_count = 1;
 
-/**
- * Base color of the stroke. Multiplied by other vertex colors and texture if used
- */
 uniform vec4 base_color: source_color;
-/**
- * Texture of the stroke
- */
+
 uniform sampler2D stroke_texture: source_color, hint_default_white, repeat_enable;
 uniform float stroke_blend: hint_range(0, 1) = 1.0;
 uniform int stroke_alignment: hint_enum("Path", "Object", "Fixed") = 0;
@@ -62,13 +42,42 @@ void vertex() {
 	vec3 offset = radius*(inverse(MODELVIEW_MATRIX) * vec4(BINORMAL, 0)).xyz;		
 	VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX - offset, 1.)).xyz;
 	UV = vec2(UV.x, sign(radius) > 0. ? 1. : 0.);
+	if(stroke_type == 0) // Line
+	{
+		UV = vec2(stroke_uv_factor, 1) * UV;
+	}
 	softness = CUSTOM0.x;
 }
 
 void fragment() {
+	
 	ALBEDO = vec3(0);
 	EMISSION = vertex_color.rgb;
 	float half = abs(2. * (UV.y - 0.5));
 	ALPHA = 1. - smoothstep(1. - softness, 1., half);
-	ALPHA *= vertex_color.a;	
+	ALPHA *= vertex_color.a;
+	if(stroke_type == 0) // Line 
+	{		
+		if(stroke_style == 1) // Texture 
+		{
+			vec4 color = texture(stroke_texture, UV);	
+			EMISSION.rgb *= color.rgb;
+			ALPHA *= color.a;
+		}
+	}
+	else // Squares or dots
+	{
+		if(stroke_placement == 0) // Count 
+		{
+			
+		}
+		else if(stroke_placement == 1)  // Radius
+		{
+			
+		}
+		else if(stroke_placement == 2) // Density
+		{
+			
+		}		
+	}
 }
