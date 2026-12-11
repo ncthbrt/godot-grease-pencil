@@ -1,8 +1,6 @@
 shader_type spatial;
 render_mode skip_vertex_transform, cull_disabled, depth_prepass_alpha;
 
-varying vec4 vertex_color;
-varying float softness;
 
 
 uniform int stroke_type: hint_enum("Line", "Dots", "Squares") = 0;
@@ -31,6 +29,15 @@ uniform float randomize_hue = 0.0;
 uniform float randomize_saturation = 0.0;
 uniform float randomize_value = 0.0;
 
+varying vec4 vertex_color;
+varying float softness;
+varying vec3 radius_factor_length;
+varying float uscale;
+varying float uv_rotation;
+varying vec2 uv_translation;
+varying vec2 uv_scale;
+
+
 void vertex() {
 	vec3 curve_tangent = normalize(MODELVIEW_MATRIX * vec4(NORMAL, 0.)).xyz;
 	NORMAL = vec3(0, 0, -1);
@@ -46,7 +53,12 @@ void vertex() {
 	{
 		UV = vec2(stroke_uv_factor, 1) * UV;
 	}
-	softness = CUSTOM0.x;
+	else 
+	{
+		
+	}
+	softness = CUSTOM0.y;
+	//radius_factor_length = vec2(CUSTOM0.x;
 }
 
 void fragment() {
@@ -69,15 +81,25 @@ void fragment() {
 	{
 		if(stroke_placement == 0) // Count 
 		{
-			
+			// This will require special UV support I think
+			// Each segment will need a unique number per vertex 
+			// to interpolate stroke correctly
+			// Can we calculate by using distance? No....
 		}
 		else if(stroke_placement == 1)  // Radius
 		{
-			
+			// For this one we need the total 
+			// length of the stroke to get the indices of the 
+			// stroke elements. Pack in UVs?
 		}
 		else if(stroke_placement == 2) // Density
 		{
-			
+			// What is density?
+			// Number of strokes per unit length
+			// For this one we need the total 
+			// length of the stroke to get the count of 
+			// stroke elements which can then be used to calculate spacing. 
+			// Pack in UVs?
 		}		
 	}
 }
