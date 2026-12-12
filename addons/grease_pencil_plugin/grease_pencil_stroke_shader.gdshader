@@ -30,12 +30,22 @@ uniform float randomize_saturation = 0.0;
 uniform float randomize_value = 0.0;
 
 varying vec4 vertex_color;
+
+// UV
+// float Signed offset
+// float Factor
+
+// UV2
+varying float accumulative_length;
 varying float softness;
-varying vec3 radius_factor_length;
-varying float uscale;
+// CUSTOM0
+varying float u_scale;
 varying float uv_rotation;
 varying vec2 uv_translation;
+// CUSTOM1
 varying vec2 uv_scale;
+varying float point_index;
+varying float accumulative_stroke_count;
 
 
 void vertex() {
@@ -55,21 +65,30 @@ void vertex() {
 	}
 	else 
 	{
+		accumulative_length = UV2.x;
+		softness = UV2.y;
 		
+		u_scale = CUSTOM0.x;
+		uv_rotation = CUSTOM0.y;
+		uv_translation = vec2(CUSTOM0.zw);
+		
+		uv_scale = vec2(CUSTOM1.xy);
+		point_index = CUSTOM1.z;
+		accumulative_stroke_count = CUSTOM1.w;
 	}
 	softness = CUSTOM0.y;
-	//radius_factor_length = vec2(CUSTOM0.x;
 }
 
+const int MAX_STROKES = 4;
+
 void fragment() {
-	
 	ALBEDO = vec3(0);
 	EMISSION = vertex_color.rgb;
 	float half = abs(2. * (UV.y - 0.5));
 	ALPHA = 1. - smoothstep(1. - softness, 1., half);
 	ALPHA *= vertex_color.a;
 	if(stroke_type == 0) // Line 
-	{		
+	{
 		if(stroke_style == 1) // Texture 
 		{
 			vec4 color = texture(stroke_texture, UV);	
@@ -81,16 +100,21 @@ void fragment() {
 	{
 		if(stroke_placement == 0) // Count 
 		{
-			// This will require special UV support I think
-			// Each segment will need a unique number per vertex 
-			// to interpolate stroke correctly
-			// Can we calculate by using distance? No....
+			// This is the index of the current stroke. 
+			// But if the strokes overlap, then MORE than one stroke 
+			// is possible at this point. What do?
+			// Calculate overlaps			
+			
 		}
 		else if(stroke_placement == 1)  // Radius
 		{
 			// For this one we need the total 
 			// length of the stroke to get the indices of the 
 			// stroke elements. Pack in UVs?
+			// Above is wrong.It isn't quite correct. Because this is 
+			// dependant upon the _radius_ of the preceeding
+			// strokes. We need to compute the index in blender and pack in
+			// CUSTOM1.w
 		}
 		else if(stroke_placement == 2) // Density
 		{
@@ -100,6 +124,9 @@ void fragment() {
 			// length of the stroke to get the count of 
 			// stroke elements which can then be used to calculate spacing. 
 			// Pack in UVs?
-		}		
+			float stroke_length = signed_radius_length_point_index.z;
+			float stroke_index = stroke_length / stroke_density;
+			// We can do this one right now
+		}
 	}
 }
