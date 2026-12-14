@@ -1,53 +1,9 @@
-[gd_resource type="ShaderMaterial" script_class="GreasePencilStrokeMaterial" format=3 uid="uid://b2wcmbrsyq1p6"]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b2wcmbrsyq1p6"]
 
-[ext_resource type="Script" uid="uid://bvn1hdl6mexyp" path="res://addons/grease_pencil_plugin/grease_pencil_stroke_material.gd" id="1_r6ay3"]
-[ext_resource type="Shader" uid="uid://bi8f0w5601s11" path="res://addons/grease_pencil_plugin/grease_pencil_stroke_shader.gdshader" id="2_5qxun"]
-[ext_resource type="Texture2D" uid="uid://dvf1dlgqtspg8" path="res://test/GreasePencilTest_Texture_15b.png" id="3_5qxun"]
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_r6ay3"]
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_m5cd5"]
-noise = SubResource("FastNoiseLite_r6ay3")
+[ext_resource type="Shader" uid="uid://c7pc176xb1msg" path="res://addons/grease_pencil_plugin/grease_pencil_fill_shader.gdshader" id="1_oaniq"]
 
 [resource]
 resource_name = "Mesh_5"
 render_priority = 0
-shader = ExtResource("2_5qxun")
-shader_parameter/stroke_type = 0
-shader_parameter/stroke_style = 1
-shader_parameter/stroke_placement = 1
-shader_parameter/stroke_spacing = 0.1
-shader_parameter/stroke_density = 10.0
-shader_parameter/stroke_count = 1
+shader = ExtResource("1_oaniq")
 shader_parameter/base_color = Color(0, 0, 0, 1)
-shader_parameter/stroke_texture = ExtResource("3_5qxun")
-shader_parameter/stroke_blend = 1.0
-shader_parameter/stroke_alignment = 0
-shader_parameter/stroke_rotation = 0.0
-shader_parameter/stroke_uv_factor = 1.0
-shader_parameter/noise = SubResource("NoiseTexture2D_m5cd5")
-shader_parameter/randomize_noise_scale = 12.28
-shader_parameter/randomize_frame_rate = 6.0
-shader_parameter/boil_strength = 0.1
-shader_parameter/randomize_size = 0.075
-shader_parameter/randomize_strength = 0.0
-shader_parameter/randomize_rotation = 0.0
-shader_parameter/randomize_hue = 0.0
-shader_parameter/randomize_saturation = 0.0
-shader_parameter/randomize_value = 0.0
-script = ExtResource("1_r6ay3")
-stroke_style = 1
-stroke_texture = ExtResource("3_5qxun")
-base_color = Color(0, 0, 0, 1)
-stroke_blend = 1.0
-stroke_uv_factor = 1.0
-randomize_noise = SubResource("NoiseTexture2D_m5cd5")
-randomize_noise_scale = 12.28
-randomize_frame_rate = 6.0
-randomize_boil_strength = 0.1
-randomize_size = 0.075
-randomize_strength = 0.0
-randomize_rotation = 0.0
-randomize_hue = 0.0
-randomize_saturation = 0.0
-randomize_value = 0.0

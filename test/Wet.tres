@@ -1,0 +1,47 @@
+[gd_resource type="ShaderMaterial" script_class="GreasePencilStrokeMaterial" format=3 uid="uid://bdnlvjvgb604t"]
+
+[ext_resource type="Script" uid="uid://bvn1hdl6mexyp" path="res://addons/grease_pencil_plugin/grease_pencil_stroke_material.gd" id="1_k6vse"]
+[ext_resource type="Shader" uid="uid://bi8f0w5601s11" path="res://addons/grease_pencil_plugin/grease_pencil_stroke_shader.gdshader" id="2_2faog"]
+
+[resource]
+resource_name = "Wet"
+render_priority = 0
+shader = ExtResource("2_2faog")
+shader_parameter/stroke_type = 1
+shader_parameter/stroke_style = 0
+shader_parameter/stroke_placement = 1
+shader_parameter/stroke_spacing = 0.1
+shader_parameter/stroke_density = 10.0
+shader_parameter/stroke_count = 1
+shader_parameter/base_color = Color(0, 0, 0, 1)
+shader_parameter/stroke_blend = 1.0
+shader_parameter/stroke_alignment = 0
+shader_parameter/stroke_rotation = 0.0
+shader_parameter/stroke_uv_factor = 1.0
+shader_parameter/randomize_noise_scale = 0.0
+shader_parameter/randomize_frame_rate = 12.0
+shader_parameter/boil_strength = 0.0
+shader_parameter/randomize_size = 0.0
+shader_parameter/randomize_strength = 0.0
+shader_parameter/randomize_rotation = 0.0
+shader_parameter/randomize_hue = 0.0
+shader_parameter/randomize_saturation = 0.0
+shader_parameter/randomize_value = 0.0
+shader_parameter/performance_max_adjacent_strokes = 8
+script = ExtResource("1_k6vse")
+stroke_type = 1
+stroke_placement = 1
+stroke_spacing = 0.1
+base_color = Color(0, 0, 0, 1)
+stroke_alignment = 0
+stroke_rotation = 0.0
+randomize_noise_scale = 0.0
+randomize_frame_rate = 12.0
+randomize_boil_strength = 0.0
+randomize_size = 0.0
+randomize_strength = 0.0
+randomize_rotation = 0.0
+randomize_hue = 0.0
+randomize_saturation = 0.0
+randomize_value = 0.0
+performance_max_adjacent_strokes = 8

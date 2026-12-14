@@ -42,10 +42,35 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
+"Charcoal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://test/Charcoal.tres",
+"use_external/path": "uid://n4pubr784ffb"
+},
+"Graphite Grainy": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://test/Graphite Grainy.tres",
+"use_external/path": "uid://bhgakaladkfbq"
+},
 "Ink Pen Rough": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://test/test_grease_pencil_material.tres",
-"use_external/path": "uid://6hdxflvc4xka"
+"use_external/fallback_path": "res://test/Ink Pen Rough.tres",
+"use_external/path": "uid://bhwblamaim8rj"
+},
+"Mesh_6": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://test/Mesh_6.tres",
+"use_external/path": "uid://ui5ggwqvsstp"
+},
+"Pencil Light": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://test/Pencil Light.tres",
+"use_external/path": "uid://bk5nnmja5u4v8"
+},
+"Wet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://test/Wet.tres",
+"use_external/path": "uid://bdnlvjvgb604t"
 }
 }
 }

@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://ui5ggwqvsstp"]
+
+[ext_resource type="Shader" uid="uid://c7pc176xb1msg" path="res://addons/grease_pencil_plugin/grease_pencil_fill_shader.gdshader" id="1_hny0i"]
+
+[resource]
+resource_name = "Mesh_6"
+render_priority = 0
+shader = ExtResource("1_hny0i")
+shader_parameter/base_color = Color(0.99999994, 0.9270538, 0.83541465, 1)

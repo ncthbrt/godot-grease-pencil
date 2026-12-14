@@ -33,7 +33,7 @@ varying vec4 vertex_color;
 
 // UV
  varying float factor;
- varying float signed_offset;
+ varying flat float signed_offset;
 
 // UV2
 varying float accumulative_length;
@@ -54,7 +54,7 @@ void vertex() {
 	float frame_rate = randomize_frame_rate > 0. ? floor(TIME * randomize_frame_rate) / randomize_frame_rate: 0.5;	
 	vec2 noise_uv = fract(vec2(randomize_noise_scale * UV.x, frame_rate));
 	vec3 noise_value = texture(noise, noise_uv).rgb;
-	VERTEX += boil_strength * ((noise_value - 0.5) * 2.);
+	VERTEX += boil_strength * ((noise_value.rgb - 0.5) * 2.);
 	TANGENT = curve_tangent;
 	vertex_color = COLOR * base_color;	
 	signed_offset = UV.y * 2. - 1.;
@@ -113,8 +113,7 @@ vec4 calculate_stroke(vec2 uv, float stroke_index) {
 	{
 		dist = max(abs(uv.x - 0.5), abs(uv.y - 0.5)) * 2.;
 		dist = dist + randomize_size * (fract(7.*noise_value.r));	
-		// TODO softness for squares
-	}		
+	}
 	result.a = 1. - smoothstep(1. - random_softness, 1., dist);
 	if(stroke_style == 1)  // Texture
 	{				
@@ -126,7 +125,7 @@ vec4 calculate_stroke(vec2 uv, float stroke_index) {
 	return result;
 }
 
-const int MAX_ADJACENT_STROKES = 10;
+uniform int performance_max_adjacent_strokes = 8;
 
 void fragment() {
 	ALBEDO = vec3(0);	
@@ -145,6 +144,10 @@ void fragment() {
 	}
 	else // Squares or dots
 	{
+		float delta_u = 0.;
+		int adjacent_strokes = performance_max_adjacent_strokes;
+		vec2 uv;
+		float stroke_index;
 		if(stroke_placement == 0) // Count 
 		{
 			// This is the index of the current stroke. 
@@ -152,6 +155,12 @@ void fragment() {
 			// is possible at this point. What do?
 			// Calculate overlaps
 			// How? Need to ALSO include length of segment			
+			stroke_index = point_index * float(stroke_count);
+			float stroke_frequency = float(stroke_count);
+			float u = fract(stroke_index) / abs(2. * signed_offset);
+			uv = vec2(u, UV.y);
+			delta_u = stroke_frequency / abs(0.125 * signed_offset);
+			adjacent_strokes = min(performance_max_adjacent_strokes, stroke_count);
 		}
 		else if(stroke_placement == 1)  // Radius
 		{
@@ -162,49 +171,12 @@ void fragment() {
 			// dependant upon the _radius_ of the preceeding
 			// strokes. We need to compute the index in blender and pack in
 			// CUSTOM1.w		
-			float stroke_interval = max(1. / stroke_spacing, 1. / stroke_spacing);
-			float stroke_index = accumulative_stroke_count * stroke_interval;	
-			float stroke_width = 0.5;
-			float v = fract(stroke_index) * stroke_interval; 	
-			vec2 base_uv = vec2(v, UV.y);
-			
-			// Current Stroke
-			bool out_of_range = base_uv.x < 0. || base_uv.x > 1.;
-			vec2 uv = base_uv;
-			//if (out_of_range) {
-			//	discard;
-			//}
-			vec4 current_sample = calculate_stroke(uv, stroke_index);
-			out_color = current_sample;						
-			
-			// Strokes Before
-			
-			int adjacent_strokes = min(MAX_ADJACENT_STROKES, stroke_spacing > 1. ? 0 : int(floor(stroke_interval)));
-			int i = 0;
-			float current_v = v;			
-			while(i < adjacent_strokes) {
-				++i;
-				current_v -= stroke_spacing;				
-				uv = compute_uv_rotation(vec2(fract(current_v), base_uv.y), uv_rotation);
-				current_sample = calculate_stroke(uv, float(i) + stroke_index);
-				out_color = mix(out_color, current_sample, (1. - out_color.a) * stroke_blend);
-				out_color.a = max(out_color.a, current_sample.a);
-			}
-			// Stroke After
-			i = 0;
-			current_v = v;
-			while(i < adjacent_strokes) {
-				++i;
-				current_v += stroke_spacing;
-				float current_stroke_index = float(-i) + stroke_index;
-				//if(current_v < 0.) {
-				//	break;
-				//}	
-				uv = vec2(fract(current_v), base_uv.y);				
-				current_sample = calculate_stroke(uv, current_stroke_index);
-				out_color.rgb = mix(out_color.rgb, current_sample.rgb, (1. - out_color.a) * stroke_blend);
-				out_color.a = max(out_color.a, current_sample.a);
-			}						
+			float stroke_frequency = 1. / stroke_spacing;
+			stroke_index = 0.125 * accumulative_stroke_count * stroke_frequency - 0.125;	
+			float u = fract(stroke_index) / stroke_frequency; 	
+			uv = vec2(u, UV.y);			
+			delta_u = stroke_spacing;
+			adjacent_strokes = min(performance_max_adjacent_strokes, stroke_spacing > 1. ? 0 : int(floor(stroke_frequency)));		
 		}
 		else if(stroke_placement == 2) // Density
 		{
@@ -215,6 +187,31 @@ void fragment() {
 			// stroke elements which can then be used to calculate spacing. 
 			// Pack in UVs?						
 			// We can do this one right now			
+			stroke_index = accumulative_length * (stroke_density / 2.);
+			float stroke_frequency = 1. / stroke_density;
+			float u = fract(stroke_index) / abs(0.5*signed_offset) / stroke_density;
+			uv = vec2(u, UV.y);
+			delta_u = stroke_frequency / abs(signed_offset) * 2.;
+			adjacent_strokes = min(performance_max_adjacent_strokes, delta_u > 1. ? 0 : int(floor(stroke_density)));
+		}
+		
+		if(stroke_type != 1 || (accumulative_length / factor - accumulative_length) > abs(2.*signed_offset)) {
+			int i = 0;
+			float current_u = floor(stroke_index) + uv.x;
+			vec4 current_sample = calculate_stroke(uv, stroke_index);		
+			out_color = current_sample;
+			// Stroke After
+			i = 0;		
+			while(i < adjacent_strokes) {
+				++i;
+				current_u += delta_u;
+				float current_stroke_index = float(-i) + stroke_index;
+				
+				uv = vec2(fract(current_u), uv.y);
+				current_sample = calculate_stroke(uv, current_u);
+				out_color.rgb = mix(out_color.rgb, current_sample.rgb, (1. - out_color.a) * stroke_blend);
+				out_color.a = max(out_color.a, current_sample.a);
+			}
 		}
 	}
 	EMISSION *= out_color.rgb;

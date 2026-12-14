@@ -213,6 +213,14 @@ var randomize_value: float = 0. :
 
 
 
+var performance_max_adjacent_strokes: int = 8. :
+		get:
+			ensure_shader()
+			return self.get_shader_parameter("performance_max_adjacent_strokes")			
+		set(value):
+			ensure_shader()
+			self.set_shader_parameter("performance_max_adjacent_strokes", value)
+
 
 
 
@@ -370,6 +378,22 @@ func _get_property_list():
 			"hint_string": "0,1, or_greater",
 			"hint": PROPERTY_HINT_RANGE
 		})		
+		
+		# This is how you make a GROUP using PREFIXES
+		ret.append({
+			"name": &"Performance",
+			"type": TYPE_NIL,
+			"usage": PROPERTY_USAGE_GROUP,
+			"hint_string" : &"performance_" # members must start with randomize_
+		 })
+		
+		ret.append({
+			"name": &"performance_max_adjacent_strokes",
+			"type": TYPE_INT,
+			"usage": PROPERTY_USAGE_DEFAULT,
+			"hint_string": "0, 16, or_greater",
+			"hint": PROPERTY_HINT_RANGE
+		})
 		return ret
 	return []
 	
