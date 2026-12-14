@@ -1,0 +1,66 @@
+[gd_resource type="ShaderMaterial" script_class="GreasePencilStrokeMaterial" format=3 uid="uid://bhgakaladkfbq"]
+
+[ext_resource type="Script" uid="uid://bvn1hdl6mexyp" path="res://addons/grease_pencil_plugin/grease_pencil_stroke_material.gd" id="1_4w1pp"]
+[ext_resource type="Shader" uid="uid://bi8f0w5601s11" path="res://addons/grease_pencil_plugin/grease_pencil_stroke_shader.gdshader" id="2_i3642"]
+[ext_resource type="Texture2D" uid="uid://bcwfupxju01b1" path="res://test/GreasePencilTest_31_J_1.png" id="3_i3642"]
+
+[sub_resource type="Gradient" id="Gradient_56kpk"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_4w1pp"]
+frequency = 0.05
+fractal_type = 0
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_m5cd5"]
+noise = SubResource("FastNoiseLite_4w1pp")
+color_ramp = SubResource("Gradient_56kpk")
+seamless = true
+as_normal_map = true
+normalize = false
+bump_strength = 1000.0
+
+[resource]
+resource_name = "Graphite Grainy"
+render_priority = 0
+shader = ExtResource("2_i3642")
+shader_parameter/stroke_type = 2
+shader_parameter/stroke_style = 1
+shader_parameter/stroke_placement = 1
+shader_parameter/stroke_spacing = 0.538
+shader_parameter/stroke_density = 10.0
+shader_parameter/stroke_count = 1
+shader_parameter/base_color = Color(0, 0, 0, 1)
+shader_parameter/stroke_texture = ExtResource("3_i3642")
+shader_parameter/stroke_blend = 1.0
+shader_parameter/stroke_alignment = 0
+shader_parameter/stroke_rotation = 0.0
+shader_parameter/stroke_uv_factor = 1.0
+shader_parameter/noise = SubResource("NoiseTexture2D_m5cd5")
+shader_parameter/randomize_noise_scale = 4.0
+shader_parameter/randomize_frame_rate = 6.0
+shader_parameter/boil_strength = 0.034
+shader_parameter/randomize_size = 0.049
+shader_parameter/randomize_strength = 0.261
+shader_parameter/randomize_rotation = 0.199
+shader_parameter/randomize_hue = 0.0
+shader_parameter/randomize_saturation = 0.0
+shader_parameter/randomize_value = 0.0
+script = ExtResource("1_4w1pp")
+stroke_type = 2
+stroke_style = 1
+stroke_placement = 1
+stroke_spacing = 0.538
+stroke_texture = ExtResource("3_i3642")
+base_color = Color(0, 0, 0, 1)
+stroke_blend = 1.0
+stroke_alignment = 0
+stroke_rotation = 0.0
+randomize_noise = SubResource("NoiseTexture2D_m5cd5")
+randomize_noise_scale = 4.0
+randomize_frame_rate = 6.0
+randomize_boil_strength = 0.034
+randomize_size = 0.049
+randomize_strength = 0.261
+randomize_rotation = 0.199
+randomize_hue = 0.0
+randomize_saturation = 0.0
+randomize_value = 0.0

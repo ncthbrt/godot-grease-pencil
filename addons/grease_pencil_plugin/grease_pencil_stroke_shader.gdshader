@@ -1,8 +1,6 @@
 shader_type spatial;
 render_mode skip_vertex_transform, cull_disabled, depth_prepass_alpha;
 
-
-
 uniform int stroke_type: hint_enum("Line", "Dots", "Squares") = 0;
 uniform int stroke_style: hint_enum("Solid", "Texture") = 0;
 
@@ -13,14 +11,16 @@ uniform int stroke_count = 1;
 
 uniform vec4 base_color: source_color;
 
-uniform sampler2D stroke_texture: source_color, hint_default_white, repeat_enable;
+uniform sampler2D stroke_texture: source_color, hint_default_white, repeat_disable;
 uniform float stroke_blend: hint_range(0, 1) = 1.0;
 uniform int stroke_alignment: hint_enum("Path", "Object", "Fixed") = 0;
 uniform float stroke_rotation: hint_range(-90.0, 90.0) = 0;
 uniform float stroke_uv_factor = 1.;
 
 group_uniforms Randomize;
-uniform float noise_scale = 1.0;
+uniform sampler2D noise: repeat_enable;
+uniform float randomize_noise_scale = 0.0;
+uniform float randomize_frame_rate = 12.0;
 uniform float boil_strength = 0.0;
 uniform float randomize_size = 0.0;
 uniform float randomize_strength = 0.0;
@@ -32,8 +32,8 @@ uniform float randomize_value = 0.0;
 varying vec4 vertex_color;
 
 // UV
-// float Signed offset
-// float Factor
+ varying float factor;
+ varying float signed_offset;
 
 // UV2
 varying float accumulative_length;
@@ -46,54 +46,101 @@ varying vec2 uv_translation;
 varying vec2 uv_scale;
 varying float point_index;
 varying float accumulative_stroke_count;
-
+varying vec3 offset;
 
 void vertex() {
 	vec3 curve_tangent = normalize(MODELVIEW_MATRIX * vec4(NORMAL, 0.)).xyz;
 	NORMAL = vec3(0, 0, -1);
+	float frame_rate = randomize_frame_rate > 0. ? floor(TIME * randomize_frame_rate) / randomize_frame_rate: 0.5;	
+	vec2 noise_uv = fract(vec2(randomize_noise_scale * UV.x, frame_rate));
+	vec3 noise_value = texture(noise, noise_uv).rgb;
+	VERTEX += boil_strength * ((noise_value - 0.5) * 2.);
 	TANGENT = curve_tangent;
-	vertex_color = COLOR * base_color;
-	float radius = UV.y * 2. - 1.;	
+	vertex_color = COLOR * base_color;	
+	signed_offset = UV.y * 2. - 1.;
+	factor = UV.x;	
+	UV = vec2(UV.x, sign(signed_offset) > 0. ? 1. : 0.);
 	BINORMAL = normalize(cross(TANGENT, NORMAL));	
 	BINORMAL = normalize(vec3(BINORMAL.xy, 0));
-	vec3 offset = radius*(inverse(MODELVIEW_MATRIX) * vec4(BINORMAL, 0)).xyz;		
+	offset = signed_offset*(inverse(MODELVIEW_MATRIX) * vec4(BINORMAL, 0)).xyz;			
 	VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX - offset, 1.)).xyz;
-	UV = vec2(UV.x, sign(radius) > 0. ? 1. : 0.);
 	if(stroke_type == 0) // Line
 	{
 		UV = vec2(stroke_uv_factor, 1) * UV;
 	}
 	else 
-	{
-		accumulative_length = UV2.x;
-		softness = UV2.y;
-		
-		u_scale = CUSTOM0.x;
-		uv_rotation = CUSTOM0.y;
-		uv_translation = vec2(CUSTOM0.zw);
-		
-		uv_scale = vec2(CUSTOM1.xy);
-		point_index = CUSTOM1.z;
-		accumulative_stroke_count = CUSTOM1.w;
+	{	
+		UV = UV;		
 	}
-	softness = CUSTOM0.y;
+	accumulative_length = UV2.x;
+	softness = UV2.x;
+	
+	u_scale = CUSTOM0.x;
+	uv_rotation = CUSTOM0.y;
+	uv_translation = vec2(CUSTOM0.zw);	
+	uv_scale = vec2(CUSTOM1.xy);
+	point_index = CUSTOM1.z;
+	accumulative_stroke_count = CUSTOM1.w;	
 }
 
-const int MAX_STROKES = 4;
+vec2 compute_uv_rotation(vec2 uv, float rotation) {
+	vec2 result = uv - 0.5;
+	float cos_rot = cos(rotation + stroke_rotation / 180. * PI);
+	float sin_rot = sin(rotation + stroke_rotation  / 180. * PI);
+	result = vec2(result.x * cos_rot - result.y * sin_rot, result.x * sin_rot + result.y * cos_rot);
+	result += 0.5;	
+	return result;
+}
+
+vec2 compute_uv_translation_and_scale(vec2 uv) {
+	return uv * uv_scale + uv_translation;
+}
+
+vec4 calculate_stroke(vec2 uv, float stroke_index) {
+	vec4 result = vec4(0, 0, 0, 1.);
+	float frame_rate = randomize_frame_rate > 0. ? floor(TIME * randomize_frame_rate) / randomize_frame_rate: 0.5;	
+	vec2 noise_uv = fract(vec2(randomize_noise_scale * floor(stroke_index), frame_rate));
+	vec3 noise_value = texture(noise, noise_uv).rgb;
+	uv = compute_uv_rotation(uv, uv_rotation + randomize_rotation * PI * (fract(13.*noise_value.g)));
+	float dist;
+	float random_softness = softness + randomize_strength * fract(19.*noise_value.r);		
+	if(stroke_type == 1)  // DOTS
+	{
+		dist = 2. * distance(uv, vec2(0.5));
+		dist = dist + randomize_size * (fract(7.*noise_value.r));	
+	}
+	else
+	{
+		dist = max(abs(uv.x - 0.5), abs(uv.y - 0.5)) * 2.;
+		dist = dist + randomize_size * (fract(7.*noise_value.r));	
+		// TODO softness for squares
+	}		
+	result.a = 1. - smoothstep(1. - random_softness, 1., dist);
+	if(stroke_style == 1)  // Texture
+	{				
+		vec2 texture_uv = compute_uv_translation_and_scale(uv);
+		vec4 stroke_sample = texture(stroke_texture, fract(texture_uv));	
+		result.rgb *= stroke_sample.a * stroke_sample.rgb;
+		result.a *= stroke_sample.a;
+	}
+	return result;
+}
+
+const int MAX_ADJACENT_STROKES = 10;
 
 void fragment() {
-	ALBEDO = vec3(0);
-	EMISSION = vertex_color.rgb;
+	ALBEDO = vec3(0);	
 	float half = abs(2. * (UV.y - 0.5));
-	ALPHA = 1. - smoothstep(1. - softness, 1., half);
-	ALPHA *= vertex_color.a;
+	ALPHA = vertex_color.a;	
+	EMISSION = vertex_color.rgb;
+	vec4 out_color = vec4(0, 0, 0, 1.);
 	if(stroke_type == 0) // Line 
 	{
+		out_color.a *= 1. - smoothstep(1. - softness, 1., half);
 		if(stroke_style == 1) // Texture 
 		{
 			vec4 color = texture(stroke_texture, UV);	
-			EMISSION.rgb *= color.rgb;
-			ALPHA *= color.a;
+			out_color *= color;			
 		}
 	}
 	else // Squares or dots
@@ -103,8 +150,8 @@ void fragment() {
 			// This is the index of the current stroke. 
 			// But if the strokes overlap, then MORE than one stroke 
 			// is possible at this point. What do?
-			// Calculate overlaps			
-			
+			// Calculate overlaps
+			// How? Need to ALSO include length of segment			
 		}
 		else if(stroke_placement == 1)  // Radius
 		{
@@ -114,7 +161,50 @@ void fragment() {
 			// Above is wrong.It isn't quite correct. Because this is 
 			// dependant upon the _radius_ of the preceeding
 			// strokes. We need to compute the index in blender and pack in
-			// CUSTOM1.w
+			// CUSTOM1.w		
+			float stroke_interval = max(1. / stroke_spacing, 1. / stroke_spacing);
+			float stroke_index = accumulative_stroke_count * stroke_interval;	
+			float stroke_width = 0.5;
+			float v = fract(stroke_index) * stroke_interval; 	
+			vec2 base_uv = vec2(v, UV.y);
+			
+			// Current Stroke
+			bool out_of_range = base_uv.x < 0. || base_uv.x > 1.;
+			vec2 uv = base_uv;
+			//if (out_of_range) {
+			//	discard;
+			//}
+			vec4 current_sample = calculate_stroke(uv, stroke_index);
+			out_color = current_sample;						
+			
+			// Strokes Before
+			
+			int adjacent_strokes = min(MAX_ADJACENT_STROKES, stroke_spacing > 1. ? 0 : int(floor(stroke_interval)));
+			int i = 0;
+			float current_v = v;			
+			while(i < adjacent_strokes) {
+				++i;
+				current_v -= stroke_spacing;				
+				uv = compute_uv_rotation(vec2(fract(current_v), base_uv.y), uv_rotation);
+				current_sample = calculate_stroke(uv, float(i) + stroke_index);
+				out_color = mix(out_color, current_sample, (1. - out_color.a) * stroke_blend);
+				out_color.a = max(out_color.a, current_sample.a);
+			}
+			// Stroke After
+			i = 0;
+			current_v = v;
+			while(i < adjacent_strokes) {
+				++i;
+				current_v += stroke_spacing;
+				float current_stroke_index = float(-i) + stroke_index;
+				//if(current_v < 0.) {
+				//	break;
+				//}	
+				uv = vec2(fract(current_v), base_uv.y);				
+				current_sample = calculate_stroke(uv, current_stroke_index);
+				out_color.rgb = mix(out_color.rgb, current_sample.rgb, (1. - out_color.a) * stroke_blend);
+				out_color.a = max(out_color.a, current_sample.a);
+			}						
 		}
 		else if(stroke_placement == 2) // Density
 		{
@@ -123,10 +213,10 @@ void fragment() {
 			// For this one we need the total 
 			// length of the stroke to get the count of 
 			// stroke elements which can then be used to calculate spacing. 
-			// Pack in UVs?
-			float stroke_length = signed_radius_length_point_index.z;
-			float stroke_index = stroke_length / stroke_density;
-			// We can do this one right now
+			// Pack in UVs?						
+			// We can do this one right now			
 		}
 	}
+	EMISSION *= out_color.rgb;
+	ALPHA *= out_color.a;
 }

@@ -2,12 +2,18 @@
 
 [ext_resource type="PackedScene" uid="uid://chjtqc6lxnk5o" path="res://test/GreasePencilTest.glb" id="1_m5cd5"]
 
+[sub_resource type="Environment" id="Environment_m5cd5"]
+background_mode = 1
+background_color = Color(0.9891737, 0.58068246, 0.2613921, 1)
+
 [node name="Node3D" type="Node3D" unique_id=1495215903]
 
 [node name="Lines" parent="." unique_id=1926072179 instance=ExtResource("1_m5cd5")]
 transform = Transform3D(0.9999999, 0, 0, 0, 0.99999994, 0, 0, 0, 0.9999998, 0, 0.18, -1.97)
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1050059182]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.76)
+transform = Transform3D(-0.8386867, -0.05176723, -0.5421483, 0, 0.99547225, -0.09505303, 0.5446142, -0.079719715, -0.8348893, -0.195, 0.884, -3.352)
+environment = SubResource("Environment_m5cd5")
+fov = 76.6
 near = 0.003
 far = 38.66

@@ -1,0 +1,57 @@
+[gd_resource type="ShaderMaterial" script_class="GreasePencilStrokeMaterial" format=3 uid="uid://bk5nnmja5u4v8"]
+
+[ext_resource type="Script" uid="uid://bvn1hdl6mexyp" path="res://addons/grease_pencil_plugin/grease_pencil_stroke_material.gd" id="1_d6re4"]
+[ext_resource type="Shader" uid="uid://bi8f0w5601s11" path="res://addons/grease_pencil_plugin/grease_pencil_stroke_shader.gdshader" id="2_l1yxd"]
+[ext_resource type="Texture2D" uid="uid://dvf1dlgqtspg8" path="res://test/GreasePencilTest_Texture_15b.png" id="3_l1yxd"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_l1yxd"]
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_r6ay3"]
+noise = SubResource("FastNoiseLite_l1yxd")
+
+[resource]
+resource_name = "Pencil Light"
+render_priority = 0
+shader = ExtResource("2_l1yxd")
+shader_parameter/stroke_type = 1
+shader_parameter/stroke_style = 1
+shader_parameter/stroke_placement = 1
+shader_parameter/stroke_spacing = 0.1
+shader_parameter/stroke_density = 10.0
+shader_parameter/stroke_count = 1
+shader_parameter/base_color = Color(0, 0, 0, 1)
+shader_parameter/stroke_texture = ExtResource("3_l1yxd")
+shader_parameter/stroke_blend = 1.0
+shader_parameter/stroke_alignment = 0
+shader_parameter/stroke_rotation = 0.0
+shader_parameter/stroke_uv_factor = 1.0
+shader_parameter/noise = SubResource("NoiseTexture2D_r6ay3")
+shader_parameter/randomize_noise_scale = 1.73
+shader_parameter/randomize_frame_rate = 6.0
+shader_parameter/boil_strength = 0.0
+shader_parameter/randomize_size = 0.544
+shader_parameter/randomize_strength = 0.173
+shader_parameter/randomize_rotation = 0.078
+shader_parameter/randomize_hue = 0.0
+shader_parameter/randomize_saturation = 0.0
+shader_parameter/randomize_value = 0.0
+script = ExtResource("1_d6re4")
+stroke_type = 1
+stroke_style = 1
+stroke_placement = 1
+stroke_spacing = 0.1
+stroke_texture = ExtResource("3_l1yxd")
+base_color = Color(0, 0, 0, 1)
+stroke_blend = 1.0
+stroke_alignment = 0
+stroke_rotation = 0.0
+randomize_noise = SubResource("NoiseTexture2D_r6ay3")
+randomize_noise_scale = 1.73
+randomize_frame_rate = 6.0
+randomize_boil_strength = 0.0
+randomize_size = 0.544
+randomize_strength = 0.173
+randomize_rotation = 0.078
+randomize_hue = 0.0
+randomize_saturation = 0.0
+randomize_value = 0.0

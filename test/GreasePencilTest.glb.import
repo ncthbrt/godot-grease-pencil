@@ -37,17 +37,12 @@ animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
 import_script/path=""
-materials/extract=0
+materials/extract=1
 materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "materials": {
 "Ink Pen Rough": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://test/test_grease_pencil_material.tres",
-"use_external/path": "uid://6hdxflvc4xka"
-},
-"Pencil 4B": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://test/test_grease_pencil_material.tres",
 "use_external/path": "uid://6hdxflvc4xka"

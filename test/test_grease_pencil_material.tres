@@ -2,43 +2,60 @@
 
 [ext_resource type="Script" uid="uid://bvn1hdl6mexyp" path="res://addons/grease_pencil_plugin/grease_pencil_stroke_material.gd" id="1_e32oh"]
 [ext_resource type="Shader" uid="uid://bi8f0w5601s11" path="res://addons/grease_pencil_plugin/grease_pencil_stroke_shader.gdshader" id="2_d0mri"]
+[ext_resource type="Texture2D" uid="uid://w4ahw7gmawcb" path="res://test/GreasePencilTest_31_J.png" id="3_d0mri"]
 
-[sub_resource type="Gradient" id="Gradient_6wlq5"]
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_d0mri"]
+resource_local_to_scene = true
+frequency = 0.0453
+fractal_type = 0
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_ep4at"]
-gradient = SubResource("Gradient_6wlq5")
-fill_from = Vector2(0.43162394, 0)
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_m5cd5"]
+generate_mipmaps = false
+noise = SubResource("FastNoiseLite_d0mri")
+seamless = true
+as_normal_map = true
+normalize = false
+bump_strength = 1000.0
 
 [resource]
 render_priority = 0
 shader = ExtResource("2_d0mri")
-shader_parameter/stroke_type = 0
+shader_parameter/stroke_type = 2
 shader_parameter/stroke_style = 0
 shader_parameter/stroke_placement = 1
-shader_parameter/stroke_spacing = 0.966
+shader_parameter/stroke_spacing = 0.04
 shader_parameter/stroke_density = 21.48
 shader_parameter/stroke_count = 5
-shader_parameter/base_color = Color(0.7733807, 0.28107208, 0.8453753, 1)
-shader_parameter/stroke_texture = SubResource("GradientTexture2D_ep4at")
+shader_parameter/base_color = Color(0, 0, 0, 1)
+shader_parameter/stroke_texture = ExtResource("3_d0mri")
 shader_parameter/stroke_blend = 1.0
 shader_parameter/stroke_alignment = 0
-shader_parameter/stroke_rotation = 6.769999999999996
+shader_parameter/stroke_rotation = 11.320999999999998
 shader_parameter/stroke_uv_factor = 92.74
-shader_parameter/noise_scale = 1.0
-shader_parameter/boil_strength = 0.0
-shader_parameter/randomize_size = 0.0
-shader_parameter/randomize_strength = 0.0
-shader_parameter/randomize_rotation = 0.0
+shader_parameter/noise = SubResource("NoiseTexture2D_m5cd5")
+shader_parameter/randomize_noise_scale = 4.0
+shader_parameter/randomize_frame_rate = 6.0
+shader_parameter/boil_strength = 0.003
+shader_parameter/randomize_size = 0.092
+shader_parameter/randomize_strength = 0.082
+shader_parameter/randomize_rotation = 0.404
 shader_parameter/randomize_hue = 0.0
 shader_parameter/randomize_saturation = 0.0
 shader_parameter/randomize_value = 0.0
 script = ExtResource("1_e32oh")
-base_color = Color(0.7733807, 0.28107208, 0.8453753, 1)
-randomize_noise_scale = 1.0
-randomize_boil_strength = 0.0
-randomize_size = 0.0
-randomize_strength = 0.0
-randomize_rotation = 0.0
+stroke_type = 2
+stroke_placement = 1
+stroke_spacing = 0.04
+base_color = Color(0, 0, 0, 1)
+stroke_alignment = 0
+stroke_rotation = 11.320999999999998
+randomize_noise = SubResource("NoiseTexture2D_m5cd5")
+randomize_noise_scale = 4.0
+randomize_frame_rate = 6.0
+randomize_boil_strength = 0.003
+randomize_size = 0.092
+randomize_strength = 0.082
+randomize_rotation = 0.404
 randomize_hue = 0.0
 randomize_saturation = 0.0
 randomize_value = 0.0

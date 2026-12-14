@@ -131,13 +131,29 @@ var stroke_uv_factor: float = 100. :
 			ensure_shader()
 			self.set_shader_parameter("stroke_uv_factor", value)
 
-var randomize_noise_scale: float = 1. :
+var randomize_noise: Texture2D :
 		get:
 			ensure_shader()
-			return self.get_shader_parameter("noise_scale")			
+			return self.get_shader_parameter("noise")			
 		set(value):
 			ensure_shader()
-			self.set_shader_parameter("noise_scale", value)
+			self.set_shader_parameter("noise", value)
+
+var randomize_noise_scale: float = 0. :
+		get:
+			ensure_shader()
+			return self.get_shader_parameter("randomize_noise_scale")			
+		set(value):
+			ensure_shader()
+			self.set_shader_parameter("randomize_noise_scale", value)
+
+var randomize_frame_rate: float = 6. :
+		get:
+			ensure_shader()
+			return self.get_shader_parameter("randomize_frame_rate")			
+		set(value):
+			ensure_shader()
+			self.set_shader_parameter("randomize_frame_rate", value)
 
 var randomize_boil_strength: float = 0. :
 		get:
@@ -203,7 +219,7 @@ var randomize_value: float = 0. :
 ## .. And the Main Event! This func refers to the vars above.
 func _get_property_list():
 	if Engine.is_editor_hint(): # Use this if you make a @tool.
-		var ret = [] # What we will return (or not)
+		var ret: Array[Dictionary] = []
 		var is_line = self.stroke_type == StrokeType.Line
 		if !is_line:	
 			ret.append({
@@ -283,9 +299,21 @@ func _get_property_list():
 		 })
 		
 		ret.append({
+			"name": &"randomize_noise",
+			"type": TYPE_OBJECT,
+			"usage": PROPERTY_USAGE_DEFAULT
+		})
+		ret.append({
 			"name": &"randomize_noise_scale",
 			"type": TYPE_FLOAT,
+			"usage": PROPERTY_USAGE_DEFAULT,			
+		})
+		ret.append({
+			"name": &"randomize_frame_rate",
+			"type": TYPE_FLOAT,
 			"usage": PROPERTY_USAGE_DEFAULT,
+			"hint_string": "0,60, or_greater",
+			"hint": PROPERTY_HINT_RANGE			
 		})
 		ret.append({
 			"name": &"randomize_boil_strength",
@@ -341,8 +369,7 @@ func _get_property_list():
 			"usage": PROPERTY_USAGE_DEFAULT,
 			"hint_string": "0,1, or_greater",
 			"hint": PROPERTY_HINT_RANGE
-		})
-			
+		})		
 		return ret
 	return []
 	
