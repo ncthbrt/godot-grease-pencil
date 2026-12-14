@@ -2,8 +2,49 @@
 
 [ext_resource type="Shader" uid="uid://c7pc176xb1msg" path="res://addons/grease_pencil_plugin/grease_pencil_fill_shader.gdshader" id="1_hny0i"]
 
+[sub_resource type="Gradient" id="Gradient_hny0i"]
+offsets = PackedFloat32Array(0.77575755, 1)
+colors = PackedColorArray(0.88856137, 0.7184346, 1, 1, 1, 0.39999998, 0.40999985, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_m5cd5"]
+gradient = SubResource("Gradient_hny0i")
+width = 128
+height = 128
+fill = 2
+fill_from = Vector2(0.1, 0.1)
+fill_to = Vector2(0.9, 0.9)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_hny0i"]
+frequency = 0.0039
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_m5cd5"]
+noise = SubResource("FastNoiseLite_hny0i")
+seamless = true
+invert = true
+in_3d_space = true
+as_normal_map = true
+bump_strength = 1000.0
+
 [resource]
 resource_name = "Mesh_6"
 render_priority = 0
 shader = ExtResource("1_hny0i")
-shader_parameter/base_color = Color(0.99999994, 0.9270538, 0.83541465, 1)
+shader_parameter/hue = 0.0
+shader_parameter/saturation = 0.0
+shader_parameter/value = 0.0
+shader_parameter/exposure = 0.5
+shader_parameter/base_color = Color(1, 1, 1, 1)
+shader_parameter/fill_texture = SubResource("GradientTexture2D_m5cd5")
+shader_parameter/uv_offset = Vector2(1.43, 0)
+shader_parameter/uv_scale = Vector2(6, 6)
+shader_parameter/uv_rotation = -40.953993395314995
+shader_parameter/randomize_noise = SubResource("NoiseTexture2D_m5cd5")
+shader_parameter/randomize_noise_scale = 0.3
+shader_parameter/randomize_frame_rate = 6.000000285
+shader_parameter/randomize_boil_strength = 0.01
+shader_parameter/randomize_rotation = 0.014000000665
+shader_parameter/randomize_uv_scale = 0.0950000045125
+shader_parameter/randomize_uv_offset = 0.00400000019
+shader_parameter/randomize_hue = 0.02800000133
+shader_parameter/randomize_saturation = 0.074000003515
+shader_parameter/randomize_value = 0.130000006175

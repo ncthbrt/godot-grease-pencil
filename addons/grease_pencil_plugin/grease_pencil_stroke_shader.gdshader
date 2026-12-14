@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode skip_vertex_transform, cull_disabled, depth_prepass_alpha;
+#include "color_utils.gdshaderinc"
 
 uniform int stroke_type: hint_enum("Line", "Dots", "Squares") = 0;
 uniform int stroke_style: hint_enum("Solid", "Texture") = 0;
@@ -125,6 +126,14 @@ vec4 calculate_stroke(vec2 uv, float stroke_index) {
 	return result;
 }
 
+vec3 randomize_color(vec3 color, vec2 uv) {
+	vec3 noise_values = texture(noise, uv).rgb;
+	vec3 hsv = get_hsv(color);
+	noise_values = 2.*(noise_values - 0.5);
+	hsv += vec3(randomize_hue, randomize_saturation, randomize_value) * noise_values;
+	return get_rgb(hsv);
+}
+
 uniform int performance_max_adjacent_strokes = 8;
 
 void fragment() {
@@ -207,11 +216,12 @@ void fragment() {
 				current_u += delta_u;
 				float current_stroke_index = float(-i) + stroke_index;
 				
-				uv = vec2(fract(current_u), uv.y);
+				vec2 uv = vec2(fract(current_u), uv.y);
 				current_sample = calculate_stroke(uv, current_u);
-				out_color.rgb = mix(out_color.rgb, current_sample.rgb, (1. - out_color.a) * stroke_blend);
+				out_color.rgb = mix(out_color.rgb, current_sample.rgb, (1. - out_color.a) * stroke_blend);				
 				out_color.a = max(out_color.a, current_sample.a);
 			}
+			out_color.rgb =  randomize_color(out_color.rgb, uv);
 		}
 	}
 	EMISSION *= out_color.rgb;

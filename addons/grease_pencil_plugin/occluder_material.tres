@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c4r667efwrlg5"]
+
+[ext_resource type="Shader" uid="uid://rcvkvm3riq8m" path="res://addons/grease_pencil_plugin/occluder.gdshader" id="1_q3qew"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_q3qew")
