@@ -8,19 +8,19 @@
 [sub_resource type="Environment" id="Environment_m5cd5"]
 background_mode = 1
 background_color = Color(0.9891737, 0.58068246, 0.2613921, 1)
+background_energy_multiplier = 2.1
 ambient_light_color = Color(0.9999998, 0.6408193, 0.35935277, 1)
-tonemap_mode = 2
-tonemap_exposure = 0.4
-tonemap_white = 1.35
+tonemap_mode = 4
+tonemap_exposure = 1.22
+tonemap_white = 3.49
+tonemap_agx_white = 5.09
+tonemap_agx_contrast = 1.1
 glow_enabled = true
-glow_normalized = true
-glow_intensity = 1.17
 glow_strength = 1.4
-glow_bloom = 0.61
+glow_bloom = 0.24
 glow_blend_mode = 0
 glow_hdr_threshold = 0.68
-volumetric_fog_enabled = true
-volumetric_fog_density = 0.0825
+volumetric_fog_density = 0.0501
 volumetric_fog_albedo = Color(0.47552305, 0.6892202, 0.94631153, 1)
 volumetric_fog_emission = Color(1, 0.9103446, 0.85896313, 1)
 volumetric_fog_gi_inject = 1.36
@@ -36,7 +36,7 @@ size = Vector2(10, 10)
 transform = Transform3D(0.70833975, 0, -0.70587146, 0, 0.99999994, 0, 0.7058715, 0, 0.7083397, 0, 0.18, -0.43)
 
 [node name="Occluder" type="MeshInstance3D" parent="." unique_id=1020899831]
-transform = Transform3D(-0.955793, 0.020511217, 0.29332408, 0, 0.9975641, -0.06975647, -0.29404035, -0.06667275, -0.9534648, 0.086, 0.6213566, -0.82716733)
+transform = Transform3D(-0.955793, 0.020511217, 0.29332408, 0, 0.9975641, -0.06975647, -0.29404035, -0.06667275, -0.9534648, 0.2681205, 0.6213566, -0.82716733)
 mesh = SubResource("BoxMesh_m5cd5")
 surface_material_override/0 = ExtResource("2_lr5j1")
 
