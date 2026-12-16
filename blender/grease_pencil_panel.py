@@ -1,5 +1,5 @@
 import collections.abc
-import bpy
+import bpy.path
 from bpy.types import Context
 from bpy_extras.io_utils import ExportHelper
 from rna_prop_ui import PropertyPanel
@@ -26,6 +26,10 @@ class GreasePencilExporterOperator(bpy.types.Operator):
         frame_range: collections.abc.Sequence[int] = (
             collection.grease_pencil_export_frame_range
         )
+        file_format = GreasyFileFormat(collection, frame_range)
+        data = file_format.encode_data()
+        with open(bpy.path.abspath(f"{output_path}"), "wb") as binary_file:
+            binary_file.write(data)
         return {"FINISHED"}
 
 
@@ -49,6 +53,8 @@ class GreasePencilExporterPanel(bpy.types.Panel):
         split.label(text="Frame Range")
         column = split.column()
         column.prop(collection, "grease_pencil_export_frame_range", text="")
+        row = self.layout.box()
+        row.prop(collection, "grease_pencil_export_resample_curves")
         row = self.layout.row()
         row.enabled = collection.grease_pencil_export_filepath != ""  # type: ignore
         row.operator(GreasePencilExporterOperator.bl_idname, icon="EXPORT")
@@ -58,9 +64,15 @@ def register():
     bpy.types.Collection.grease_pencil_export_filepath = bpy.props.StringProperty(  # type: ignore
         name="File Path",
         description="Path to Greasy file",
-        default="~/Untitled.greasy",
+        default="/Untitled.greasy",
         subtype="FILE_PATH",
         options={"OUTPUT_PATH"},
+    )
+
+    bpy.types.Collection.grease_pencil_export_resample_curves = bpy.props.BoolProperty(  # type: ignore
+        name="Resample Curves",
+        description="Resample curves to reduce vertex count",
+        default=False,
     )
 
     def set_transform(
