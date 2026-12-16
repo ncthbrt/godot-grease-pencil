@@ -1,6 +1,7 @@
 import bpy
 import collections.abc
 from bpy.types import (
+    GreasePencilFrame,
     GreasePencilLayer,
     GreasePencilv3Layers,
     IDMaterials,
@@ -10,6 +11,23 @@ from bpy.types import (
     Object,
     GreasePencil,
 )
+
+
+class GreasyGreasePencilDrawing:
+    def __init__(self) -> None:
+        pass
+
+
+class GreasyGreasePencilFrame:
+    def __init__(self, index: int) -> None:
+        self.frame_index = index
+        self.drawings: list[GreasyGreasePencilDrawing] = []
+
+    def add_layer(self, layer: GreasePencilLayer, frame: GreasePencilFrame):
+        drawing = frame.drawing
+        if drawing == None:
+            return
+        pass
 
 
 class GreasyGreasePencilLayerDefinition:
@@ -51,6 +69,30 @@ class GreasyGreasePencilObjectDefinition:
                 self.materials.append(None)
         for layer in layers:
             self.layers.append(GreasyGreasePencilLayerDefinition(layer.name, layer))
+        frames: dict[int, GreasyGreasePencilFrame] = {}
+
+        def get_frame_key(item: GreasyGreasePencilFrame):
+            return item.frame_index
+
+        self.frames = sorted(self.add_frames(layers).values(), key=get_frame_key)
+
+    def add_frames(
+        self, layers: GreasePencilv3Layers
+    ) -> dict[int, GreasyGreasePencilFrame]:
+        result: dict[int, GreasyGreasePencilFrame] = {}
+        for layer in layers:
+            frames = layer.frames
+            if frames == None:
+                continue
+            for frame in layer.frames:
+                current_greasy_frame = None
+                if frame.frame_number not in result:
+                    current_greasy_frame = GreasyGreasePencilFrame(frame.frame_number)
+                    result[frame.frame_number] = current_greasy_frame
+                else:
+                    current_greasy_frame = result[frame.frame_number]
+                current_greasy_frame.add_layer(layer, frame)
+        return result
 
 
 class GreasyGreasePencilMaterialDefinition:
@@ -66,11 +108,6 @@ class GreasyGreasePencilMaterialDefinition:
             self.fill_texture = grease_pencil_material.fill_image
 
 
-class GreasyGreasePencilFrame:
-    def __init__(self, index: int) -> None:
-        self.frame_index = index
-
-
 class GreasyFileFormat:
     def __init__(
         self, collection: Collection, frame_range: collections.abc.Sequence[int]
@@ -80,7 +117,6 @@ class GreasyFileFormat:
         self.grease_pencil_materials: dict[
             str, GreasyGreasePencilMaterialDefinition
         ] = {}
-        grease_pencil_frames: dict[int, GreasyGreasePencilFrame] = {}
         for obj in self.collection.all_objects:
             assert obj is not None
             if obj.type != "GREASEPENCIL":
@@ -99,21 +135,6 @@ class GreasyFileFormat:
                     self.grease_pencil_materials[mat.name] = (
                         GreasyGreasePencilMaterialDefinition(mat)
                     )
-
-        def get_frame_key(item: GreasyGreasePencilFrame):
-            return item.frame_index
-
-        self.frames = sorted(grease_pencil_data.values(), key=get_frame_key)
-
-    def add_frame(self, dependency_graph: Depsgraph):
-        current_frame = bpy.context.scene.frame_current
-        for obj in self.collection.all_objects:
-            bobj: Object = obj
-            if bobj.type != "GREASEPENCIL":
-                continue
-            assert isinstance(bobj.data, GreasePencil)
-            grease_pencil_data: GreasePencil = bobj.data
-            grease_pencil_data.animation_data
 
     def encode_data(self):
         return []
