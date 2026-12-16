@@ -1,16 +1,14 @@
-import msgpack
 import bpy
+import collections.abc
 from bpy.types import (
     GreasePencilLayer,
     GreasePencilv3Layers,
     IDMaterials,
-    GeometrySet,
     Collection,
     Depsgraph,
     Material,
     Object,
     GreasePencil,
-    MaterialSlot,
 )
 
 
@@ -68,14 +66,21 @@ class GreasyGreasePencilMaterialDefinition:
             self.fill_texture = grease_pencil_material.fill_image
 
 
+class GreasyGreasePencilFrame:
+    def __init__(self, index: int) -> None:
+        self.frame_index = index
+
+
 class GreasyFileFormat:
-    def __init__(self, collection: Collection):
+    def __init__(
+        self, collection: Collection, frame_range: collections.abc.Sequence[int]
+    ):
         self.collection = collection
         self.grease_pencil_objects: list[GreasyGreasePencilObjectDefinition] = []
         self.grease_pencil_materials: dict[
             str, GreasyGreasePencilMaterialDefinition
         ] = {}
-        self.frames = []
+        grease_pencil_frames: dict[int, GreasyGreasePencilFrame] = {}
         for obj in self.collection.all_objects:
             assert obj is not None
             if obj.type != "GREASEPENCIL":
@@ -95,6 +100,11 @@ class GreasyFileFormat:
                         GreasyGreasePencilMaterialDefinition(mat)
                     )
 
+        def get_frame_key(item: GreasyGreasePencilFrame):
+            return item.frame_index
+
+        self.frames = sorted(grease_pencil_data.values(), key=get_frame_key)
+
     def add_frame(self, dependency_graph: Depsgraph):
         current_frame = bpy.context.scene.frame_current
         for obj in self.collection.all_objects:
@@ -105,6 +115,5 @@ class GreasyFileFormat:
             grease_pencil_data: GreasePencil = bobj.data
             grease_pencil_data.animation_data
 
-    def encode_to_msgpack(self, stream):
-        result = msgpack.pack([], stream)
-        return result
+    def encode_data(self):
+        return []

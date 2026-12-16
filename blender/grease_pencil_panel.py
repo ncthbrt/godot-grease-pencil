@@ -1,3 +1,4 @@
+import collections.abc
 import bpy
 from bpy.types import Context
 from bpy_extras.io_utils import ExportHelper
@@ -19,6 +20,12 @@ class GreasePencilExporterOperator(bpy.types.Operator):
         :param context: (never None)
         :return: result
         """
+        assert context.collection is not None
+        collection = context.collection
+        output_path: str = collection.grease_pencil_export_filepath
+        frame_range: collections.abc.Sequence[int] = (
+            collection.grease_pencil_export_frame_range
+        )
         return {"FINISHED"}
 
 
@@ -37,11 +44,14 @@ class GreasePencilExporterPanel(bpy.types.Panel):
         assert self.layout is not None
         collection: bpy.types.Collection | None = context.collection
         assert collection is not None
-        row = self.layout.row()
-        row.prop(collection, "grease_pencil_export_filepath")
+        self.layout.prop(collection, "grease_pencil_export_filepath")
+        split = self.layout.split(factor=0.3, align=True)
+        split.label(text="Frame Range")
+        column = split.column()
+        column.prop(collection, "grease_pencil_export_frame_range", text="")
         row = self.layout.row()
         row.enabled = collection.grease_pencil_export_filepath != ""  # type: ignore
-        row.operator(GreasePencilExporterOperator.bl_idname)
+        row.operator(GreasePencilExporterOperator.bl_idname, icon="EXPORT")
 
 
 def register():
@@ -51,6 +61,27 @@ def register():
         default="~/Untitled.greasy",
         subtype="FILE_PATH",
         options={"OUTPUT_PATH"},
+    )
+
+    def set_transform(
+        item, new: collections.abc.Sequence, old: collections.abc.Sequence, _
+    ) -> collections.abc.Sequence[int]:
+        if old[0] != new[0]:
+            if new[0] > new[1]:
+                return [new[1], new[1]]
+        elif old[1] != new[1]:
+            if new[1] < new[0]:
+                return [new[0], new[0]]
+
+        return new
+
+    bpy.types.Collection.grease_pencil_export_frame_range = bpy.props.IntVectorProperty(  # type: ignore
+        name="Frame Range",
+        description="Range to export",
+        default=[1, 1],
+        size=2,
+        soft_min=0,
+        set_transform=set_transform,
     )
     pass
 
