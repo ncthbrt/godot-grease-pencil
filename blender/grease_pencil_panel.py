@@ -33,6 +33,36 @@ class GreasePencilExporterOperator(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class GreasePencilExporterResamplePanel(bpy.types.Panel):
+    bl_idname = "greasepencilexporter.COLLECTION_PT_grease_pencil_exporter_resample"
+    bl_label = "Resample Curves"
+    bl_parent_id = "greasepencilexporter.COLLECTION_PT_grease_pencil_exporter_panel"
+    bl_space_type = "PROPERTIES"
+    bl_region_type = "WINDOW"
+    bl_context = "collection"
+    bl_options = set(["DEFAULT_CLOSED"])
+
+    @classmethod
+    def poll(cls, context: Context):
+        return context.collection != context.scene.collection
+
+    def draw_header(self, context):
+        collection = context.collection
+        assert self.layout is not None
+        self.layout.prop(collection, "grease_pencil_export_resample_curves", text="")
+
+    def draw(self, context: Context):
+        collection = context.collection
+        assert self.layout is not None
+        row = self.layout.row()
+        row.prop(collection, "grease_pencil_export_resample_mode")
+        row = self.layout.row()
+        if collection.grease_pencil_export_resample_mode == "Count":  # count
+            row.prop(collection, "grease_pencil_export_resample_count")
+        elif collection.grease_pencil_export_resample_mode == "Length":  # length
+            row.prop(collection, "grease_pencil_export_resample_length")
+
+
 class GreasePencilExporterPanel(bpy.types.Panel):
     bl_idname = "greasepencilexporter.COLLECTION_PT_grease_pencil_exporter_panel"
     bl_label = "Grease Pencil Exporter"
@@ -53,8 +83,6 @@ class GreasePencilExporterPanel(bpy.types.Panel):
         split.label(text="Frame Range")
         column = split.column()
         column.prop(collection, "grease_pencil_export_frame_range", text="")
-        row = self.layout.box()
-        row.prop(collection, "grease_pencil_export_resample_curves")
         row = self.layout.row()
         row.enabled = collection.grease_pencil_export_filepath != ""  # type: ignore
         row.operator(GreasePencilExporterOperator.bl_idname, icon="EXPORT")
@@ -71,11 +99,42 @@ def register():
 
     bpy.types.Collection.grease_pencil_export_resample_curves = bpy.props.BoolProperty(  # type: ignore
         name="Resample Curves",
-        description="Resample curves to reduce vertex count",
+        description="Resample curves to reduce point count",
         default=False,
     )
 
-    def set_transform(
+    bpy.types.Collection.grease_pencil_export_resample_mode = bpy.props.EnumProperty(  # type: ignore
+        name="Mode",
+        description="How to specify the amount of samples\nValue",
+        items=(
+            (
+                "Evaluated",
+                "Evaluated",
+                "Output the spline's evaluated points, based on the resolution attribute for NURBS and Bézier splines. Poly splines are unchanged",
+                "",
+                0,
+            ),
+            ("Count", "Count", "Sample the specified points along each spline", "", 1),
+            (
+                "Length",
+                "Length",
+                "Calculate the number of samples by splitting each spline into segments with the specified length",
+                "",
+                2,
+            ),
+        ),
+        default="Evaluated",
+    )
+
+    bpy.types.Collection.grease_pencil_export_resample_count = bpy.props.IntProperty(  # type: ignore
+        name="Count", default=1, min=0, subtype="UNSIGNED"
+    )
+
+    bpy.types.Collection.grease_pencil_export_resample_length = bpy.props.FloatProperty(  # type: ignore
+        name="Length", default=1, min=0, subtype="DISTANCE"
+    )
+
+    def set_frame_range_transform(
         item, new: collections.abc.Sequence, old: collections.abc.Sequence, _
     ) -> collections.abc.Sequence[int]:
         if old[0] != new[0]:
@@ -93,7 +152,7 @@ def register():
         default=[1, 1],
         size=2,
         soft_min=0,
-        set_transform=set_transform,
+        set_transform=set_frame_range_transform,
     )
     pass
 
