@@ -35,11 +35,6 @@ def _create_or_update_linked_lib_impl(library_name="GreasePencilExporter.blend")
         lib.reload()
 
 
-@persistent
-def create_or_update_linked_lib(_):
-    _create_or_update_linked_lib_impl()
-
-
 def _find_node_tree(group_name, library_name="GreasePencilExporter.blend"):
     for node_group in bpy.data.node_groups:
         if (
@@ -61,3 +56,9 @@ def load_node_tree(
         return _find_node_tree(group_name, library_name)
     else:
         return found_group
+
+
+@persistent
+def create_or_update_linked_lib(_):
+    _create_or_update_linked_lib_impl()
+    load_node_tree("Grease Pencil to Mesh")
